@@ -2,6 +2,7 @@
 // All lettering is converted to vector shapes, so it looks the same on every device.
 import fs from 'node:fs/promises';
 import sharp from 'sharp';
+import { contributionArt } from './contributions.mjs';
 import { config, root, text, fill, svg, paragraph, display, mono, body } from './lib.mjs';
 
 // Flutter generates these files for each platform, so they are not counted as your code.
@@ -18,8 +19,9 @@ async function get(url, h = {}) {
   return r;
 }
 
-async function loadDays() {
-  const html = await (await get(`https://github.com/users/${user}/contributions`)).text();
+async function loadDays(year) {
+  const range = year ? `?from=${year}-01-01&to=${year}-12-31` : '';
+  const html = await (await get(`https://github.com/users/${user}/contributions${range}`)).text();
   const dates = new Map();
   for (const [tag] of html.matchAll(/<td[^>]*data-date[^>]*>/g)) {
     dates.set(tag.match(/ id="([^"]+)"/)[1], tag.match(/data-date="([^"]+)"/)[1]);
@@ -53,7 +55,9 @@ async function loadPhoto(profile) {
 
 const profile = await (await get(`https://api.github.com/users/${user}`, headers)).json();
 const place = !profile.location ? '' : profile.location.includes(',') ? profile.location : `${profile.location}, ${config.country}`;
-const [days, languages, photo] = await Promise.all([loadDays(), loadLanguages(), loadPhoto(profile)]);
+const thisYear = new Date().getUTCFullYear();
+const loadYears = Promise.all([0, 1, 2].map(async (back) => ({ year: thisYear - back, days: await loadDays(thisYear - back) })));
+const [days, languages, photo, years] = await Promise.all([loadDays(), loadLanguages(), loadPhoto(profile), loadYears]);
 
 const files = {};
 
@@ -282,6 +286,14 @@ ${ui.map((u, i) => `<g class="on" opacity="${i ? 0 : 1}" style="animation-delay:
     files[`${name}.svg`] = svg(600, 124, label, '', `<rect x="${left}" y="8" width="542" height="108" rx="20" fill="#1D1F1A"/>${text(mono, label, left + 28, 72, 29, fill(paper)).svg}<path d="M${left + 494} 76l22-22m-18 0h18v18" fill="none" stroke="${accent}" stroke-width="5"/>`);
   });
 }
+
+// ---- 8. Contributions ----
+Object.assign(files, contributionArt(days, years));
+// The year buttons link to that year on GitHub, so their links move on each January.
+const readme = new URL('README.md', root);
+let slot = 0;
+const page = (await fs.readFile(readme, 'utf8')).replace(/from=\d{4}-01-01&to=\d{4}-12-31/g, () => { const y = years[slot++].year; return `from=${y}-01-01&to=${y}-12-31`; });
+await fs.writeFile(readme, page);
 
 await fs.mkdir(new URL('assets/', root), { recursive: true });
 for (const [name, body] of Object.entries(files)) {
