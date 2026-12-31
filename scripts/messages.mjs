@@ -66,7 +66,7 @@ export function draw(messages, wide) {
   }
   const label = text(display, 'WRITE A MESSAGE', 0, 0, 58).width, start = (W - label - 62) / 2;
   art += `<rect x="${x}" y="${y}" width="${w}" height="104" rx="52" fill="${accent}"/><path d="M${start} ${y + 70}l4-14 26-26 10 10-26 26z" fill="${ink}"/>${text(display, 'WRITE A MESSAGE', start + 62, y + 73, 58, fill(ink)).svg}`;
-  art += text(mono, 'Opens GitHub. You need a GitHub account.', W / 2, y + 142, wide ? 23 : 21, { ...fill(muted), anchor: 'middle' }).svg;
+  art += text(mono, wide ? 'Opens GitHub, account needed. Or pick a ready-made message:' : 'Opens GitHub. Or pick a quick one:', W / 2, y + 142, wide ? 23 : 21, { ...fill(muted), anchor: 'middle' }).svg;
   return svg(W, Math.ceil(y + 178), `Message wall with ${list.length} recent ${list.length === 1 ? 'message' : 'messages'}. Select it to write one on GitHub.`,
     '.m{animation:m .7s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:left top}@keyframes m{from{transform:scale(.6);opacity:0}}.t{animation:t 1.2s ease-in-out infinite}@keyframes t{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-8px);opacity:1}}', art, defs);
 }
