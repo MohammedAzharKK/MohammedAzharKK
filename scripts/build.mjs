@@ -11,6 +11,7 @@ const config = {
   name: ['MOHAMMED', 'AZHAR K K'],
   roles: ['FLUTTER DEVELOPER', 'SAAS BUILDER', 'CALL SYSTEMS'],
   stack: ['Flutter', 'Dart', 'Django', 'Firebase', 'PostgreSQL', 'MongoDB', 'Docker', 'Linux'],
+  country: 'India', // added after the city from your GitHub profile
   accent: '#D2FF3A',
   ink: '#0C0D0B',
   paper: '#F3F4EC',
@@ -81,14 +82,15 @@ async function loadLanguages() {
   return Object.entries(sums).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([name, v]) => ({ name, share: v / total }));
 }
 
-async function loadPhoto() {
-  const profile = await (await get(`https://api.github.com/users/${user}`, headers)).json();
+async function loadPhoto(profile) {
   const raw = Buffer.from(await (await get(profile.avatar_url)).arrayBuffer());
   const out = await sharp(raw).resize(720, 720).grayscale().linear(1.12, -14).jpeg({ quality: 74 }).toBuffer();
   return `data:image/jpeg;base64,${out.toString('base64')}`;
 }
 
-const [days, languages, photo] = await Promise.all([loadDays(), loadLanguages(), loadPhoto()]);
+const profile = await (await get(`https://api.github.com/users/${user}`, headers)).json();
+const place = !profile.location ? '' : profile.location.includes(',') ? profile.location : `${profile.location}, ${config.country}`;
+const [days, languages, photo] = await Promise.all([loadDays(), loadLanguages(), loadPhoto(profile)]);
 
 // ---- SVG shell ----
 const svg = (w, h, title, css, body, defs = '') => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}"><title>${title}</title><style>${css}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><defs><clipPath id="card"><rect width="${w}" height="${h}" rx="28"/></clipPath>${defs}</defs><g clip-path="url(#card)">${body}</g></svg>`;
@@ -116,7 +118,7 @@ const files = {};
   const copies = Math.ceil(W / x) + 1;
   const ticker = Array.from({ length: copies }, (_, i) => `<use xlink:href="#run" x="${(i * x).toFixed(1)}"/>`).join('');
 
-  files['hero.svg'] = svg(W, H, 'Mohammed Azhar K K, Flutter developer in Trivandrum',
+  files['hero.svg'] = svg(W, H, 'Mohammed Azhar K K, Flutter developer',
     `.l{animation:up .9s cubic-bezier(.16,1,.3,1) both}.l2{animation-delay:.12s}@keyframes up{from{transform:translateY(190px)}}
 .cur{animation:blink 1.1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
 .role{animation:role ${secs}s infinite}@keyframes role{0%{opacity:0;transform:translateY(26px)}4%,${(step - 4).toFixed(1)}%{opacity:1;transform:none}${step.toFixed(1)}%,100%{opacity:0;transform:translateY(-26px)}}
@@ -124,7 +126,7 @@ const files = {};
 .tick{animation:tick 24s linear infinite}@keyframes tick{to{transform:translateX(-${x.toFixed(1)}px)}}`,
     `<rect width="${W}" height="${H}" fill="${ink}"/>
 <g mask="url(#fade)"><use xlink:href="#photo"/><g clip-path="url(#slice)"><use xlink:href="#photo" filter="url(#lime)"/></g></g>
-${text(mono, `@${user}`, 54, 74, 23, fill(paper)).svg}${text(mono, 'Trivandrum, India', W - 54, 74, 23, { ...fill(paper), anchor: 'end' }).svg}
+${text(mono, `@${user}`, 54, 74, 23, fill(paper)).svg}${text(mono, place, W - 54, 74, 23, { ...fill(paper), anchor: 'end' }).svg}
 <g clip-path="url(#n1)"><g class="l">${lines[0].svg}</g></g><g clip-path="url(#n2)"><g class="l l2">${lines[1].svg}</g></g>
 <rect class="cur" x="${cursorX.toFixed(1)}" y="430" width="28" height="28" fill="${accent}"/>
 ${roles}
