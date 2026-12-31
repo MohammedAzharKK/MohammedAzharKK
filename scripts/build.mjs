@@ -277,7 +277,8 @@ ${ui.map((u, i) => `<g class="on" opacity="${i ? 0 : 1}" style="animation-delay:
   });
   section('year', '04', 'My year');
   section('move', '05', 'Your move', [['One game of snakes and ladders, shared by everyone who visits. Select the board to roll the dice, then press Create. It updates in a few minutes.', paper]]);
-  section('hi', '06', 'Say hi');
+  section('voicemail-intro', '06', 'Voicemail', [["Can't get through? Leave a short message, up to 120 characters. It shows up here once I've approved it.", paper]]);
+  section('hi', '07', 'Say hi');
 
   // Link tiles, two to a row.
   const tiles = { 'repo-waybar': 'waybar', 'repo-snake-ladder': 'snake-ladder', 'repo-cleanup': 'arch-linux-cleanup-script', 'repo-autopush': 'github_autopush_script', 'link-linkedin': 'LinkedIn', 'link-repos': 'All repos' };

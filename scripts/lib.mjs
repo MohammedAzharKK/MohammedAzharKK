@@ -53,9 +53,16 @@ export const svg = (w, h, title, css, body, defs = '', corners = '') => {
 // Breaks a paragraph into lines that fit, and returns the shapes and the height used.
 export function paragraph(font, str, x, y, size, width, color, leading = 1.5) {
   const lines = [];
-  for (const word of str.split(' ')) {
+  const fits = (s) => text(font, s, 0, 0, size).width <= width;
+  // Words too long for a whole line are split.
+  const words = str.split(' ').flatMap((word) => {
+    const parts = [''];
+    for (const c of word) fits(parts.at(-1) + c) ? parts[parts.length - 1] += c : parts.push(c);
+    return parts;
+  });
+  for (const word of words) {
     const next = lines.length ? `${lines.at(-1)} ${word}` : word;
-    if (lines.length && text(font, next, 0, 0, size).width <= width) lines[lines.length - 1] = next;
+    if (lines.length && fits(next)) lines[lines.length - 1] = next;
     else lines.push(word);
   }
   return { svg: lines.map((l, i) => text(font, l, x, y + i * size * leading, size, fill(color)).svg).join(''), height: lines.length * size * leading };
