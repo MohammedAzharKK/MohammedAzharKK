@@ -1,0 +1,32 @@
+name: Snakes and ladders
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+# One game at a time. Each run plays every waiting roll, so none are lost.
+concurrency:
+  group: game
+jobs:
+  play:
+    if: github.event.issue.title == 'roll'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node scripts/game.mjs play
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/game.svg data/game.json
+          git diff --cached --quiet || (git commit -m "Play a snakes and ladders turn" && git pull --rebase && git push)
+      - run: node scripts/game.mjs reply

@@ -1,50 +1,13 @@
 // Builds every SVG in assets/ from public GitHub data.
 // All lettering is converted to vector shapes, so it looks the same on every device.
 import fs from 'node:fs/promises';
-import opentype from 'opentype.js';
 import sharp from 'sharp';
-import wawoff2 from 'wawoff2';
+import { config, root, text, fill, svg, display, mono } from './lib.mjs';
 
-// ---- Edit me ---------------------------------------------------------------
-const config = {
-  user: 'MohammedAzharKK',
-  name: ['MOHAMMED', 'AZHAR K K'],
-  roles: ['FLUTTER DEVELOPER', 'SAAS BUILDER', 'CALL SYSTEMS'],
-  stack: ['Flutter', 'Dart', 'Django', 'Firebase', 'PostgreSQL', 'MongoDB', 'Docker', 'Linux'],
-  country: 'India', // added after the city from your GitHub profile
-  accent: '#D2FF3A',
-  ink: '#0C0D0B',
-  paper: '#F3F4EC',
-  muted: '#8D9087',
-};
 // Flutter generates these files for each platform, so they are not counted as your code.
 const scaffolding = new Set(['C++', 'CMake', 'C', 'Swift', 'Kotlin', 'Objective-C', 'Ruby']);
-// ----------------------------------------------------------------------------
 
 const { user, accent, ink, paper, muted } = config;
-const root = new URL('../', import.meta.url);
-
-// ---- Lettering ----
-const loadFont = async (file) => {
-  const bytes = await wawoff2.decompress(await fs.readFile(new URL(`node_modules/@fontsource/${file}`, root)));
-  return opentype.parse(Uint8Array.from(bytes).buffer);
-};
-const display = await loadFont('big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2');
-const mono = await loadFont('jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2');
-
-function text(font, str, x, y, size, { attrs = '', track = 0, anchor = 'start' } = {}) {
-  const scale = size / font.unitsPerEm;
-  const glyphs = [...str].map((c) => font.charToGlyph(c));
-  const width = glyphs.reduce((w, g) => w + g.advanceWidth * scale + track, -track);
-  let cx = anchor === 'end' ? x - width : anchor === 'middle' ? x - width / 2 : x;
-  const d = glyphs.map((g) => {
-    const p = g.getPath(cx, y, size).toPathData(1);
-    cx += g.advanceWidth * scale + track;
-    return p;
-  }).join('');
-  return { svg: `<path d="${d}" ${attrs}/>`, width };
-}
-const fill = (c) => ({ attrs: `fill="${c}"` });
 
 // ---- GitHub data ----
 const headers = { 'User-Agent': 'profile-readme-build' };
@@ -92,8 +55,6 @@ const profile = await (await get(`https://api.github.com/users/${user}`, headers
 const place = !profile.location ? '' : profile.location.includes(',') ? profile.location : `${profile.location}, ${config.country}`;
 const [days, languages, photo] = await Promise.all([loadDays(), loadLanguages(), loadPhoto(profile)]);
 
-// ---- SVG shell ----
-const svg = (w, h, title, css, body, defs = '') => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}"><title>${title}</title><style>${css}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><defs><clipPath id="card"><rect width="${w}" height="${h}" rx="28"/></clipPath>${defs}</defs><g clip-path="url(#card)">${body}</g></svg>`;
 const files = {};
 
 // ---- 1. Hero: a lime scan line develops the photo, roles change, stack ticker runs ----
@@ -203,6 +164,52 @@ files['call.svg'] = svg(1200, 250, 'Got a system to build? Email me',
 ${text(display, 'GOT A SYSTEM TO BUILD?', 216, 122, 56, fill(ink)).svg}${text(mono, 'Pick up. I reply by email.', 218, 166, 26, fill(ink)).svg}
 <rect x="766" y="73" width="390" height="104" rx="52" fill="${ink}"/><g class="h">${text(mono, 'Slide to email', 1006, 134, 25, { ...fill(paper), anchor: 'middle' }).svg}</g><g class="k"><circle cx="818" cy="125" r="42" fill="${accent}"/><path d="M798 111h40v28h-40zl20 16 20-16" fill="none" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/></g>`,
   `<clipPath id="av"><circle cx="118" cy="125" r="58"/></clipPath>`);
+
+// ---- 5. Phone menu: every key is its own image so the README can link it ----
+{
+  const dialled = '1 2 3 * 0 #'.split(' ');
+  files['menu.svg'] = svg(1200, 190, 'You have reached Azhar. Press a key.',
+    `.n{animation:n 9s infinite both}@keyframes n{0%{opacity:0}2%,80%{opacity:1}86%,100%{opacity:0}}.e{transform-box:fill-box;transform-origin:center;animation:e 1.1s ease-in-out infinite alternate}@keyframes e{from{transform:scaleY(.25)}}`,
+    `<rect width="1200" height="190" fill="${ink}"/>${text(display, "YOU'VE REACHED AZHAR", 50, 104, 84, fill(paper)).svg}${text(mono, 'Press a key below. They all work.', 52, 152, 27, fill(muted)).svg}
+${dialled.map((k, i) => `<g class="n" style="animation-delay:${i * 0.45}s">${text(display, k, 800 + i * 40, 152, 48, { ...fill(accent), anchor: 'middle' }).svg}</g>`).join('')}
+${Array.from({ length: 24 }, (_, i) => `<rect class="e" style="animation-delay:${-((i * 7) % 11) / 5}s" x="${784 + i * 15}" y="${66 - (14 + ((i * 13) % 34)) / 2}" width="7" height="${14 + ((i * 13) % 34)}" rx="3.5" fill="${paper}"/>`).join('')}`);
+
+  const keys = [['1', 'See projects'], ['2', 'Play a game'], ['3', 'My year'], ['star', 'LinkedIn'], ['0', 'Email me'], ['hash', 'All repos']];
+  const glyph = { star: '*', hash: '#' };
+  keys.forEach(([id, label], i) => {
+    files[`key-${id}.svg`] = svg(400, 176, `Press ${glyph[id] || id}: ${label}`,
+      `.g{animation:g 6s ${i * 0.45}s infinite both}@keyframes g{0%,9%,100%{opacity:0}2%,5%{opacity:1}}`,
+      `<rect x="7" y="7" width="386" height="162" rx="24" fill="${ink}"/><g>${text(display, glyph[id] || id, 72, id === 'star' ? 148 : 122, 92, { ...fill(accent), anchor: 'middle' }).svg}${text(mono, label, 124, 99, 31, fill(paper)).svg}</g>
+<g class="g" opacity="0"><rect x="7" y="7" width="386" height="162" rx="24" fill="${accent}"/>${text(display, glyph[id] || id, 72, id === 'star' ? 148 : 122, 92, { ...fill(ink), anchor: 'middle' }).svg}${text(mono, label, 124, 99, 31, fill(ink)).svg}</g>`);
+  });
+}
+
+// ---- 6. Hot reload: one line of Dart is retyped, and the phone follows ----
+{
+  const W = 1200, H = 620, cw = 0.6 * 29; // JetBrains Mono letters are 0.6em wide
+  const code = (str, col, row, c) => text(mono, str, 104 + col * cw, 150 + row * 52, 29, fill(c)).svg;
+  const dim = '#5F625A';
+  const screens = ['StoreScreen', 'CallScreen', 'DashboardScreen'];
+  const stroke = `fill="none" stroke="${paper}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"`;
+  const tile = (x, y, on) => `<rect x="${x}" y="${y}" width="96" height="104" rx="12" fill="${on ? accent : '#2A2C27'}"/><path d="M${x + 16} ${y + 122}h52" stroke="${paper}" stroke-width="6" stroke-linecap="round"/>`;
+  const ui = [
+    `${text(display, 'STORE', 26, 92, 50, fill(paper)).svg}${tile(26, 118, 1)}${tile(138, 118, 0)}${tile(26, 268, 0)}${tile(138, 268, 1)}`,
+    `<circle class="ring" cx="130" cy="176" r="56" fill="none" stroke="${accent}" stroke-width="4"/><circle cx="130" cy="176" r="54" fill="#2A2C27"/>${text(display, 'A', 130, 202, 74, { ...fill(paper), anchor: 'middle' }).svg}${text(display, 'CALLING', 130, 296, 44, { ...fill(paper), anchor: 'middle' }).svg}<circle cx="82" cy="372" r="34" fill="#2A2C27"/><circle cx="178" cy="372" r="34" fill="${accent}"/><path d="M163 377q15-13 30 0" fill="none" stroke="${ink}" stroke-width="8" stroke-linecap="round"/><path d="M74 364v16M90 364v16" ${stroke}/>`,
+    `${text(display, 'ORDERS', 26, 92, 50, fill(paper)).svg}${[70, 120, 92, 168, 142, 210].map((h, i) => `<rect x="${26 + i * 36}" y="${356 - h}" width="24" height="${h}" rx="6" fill="${i === 5 ? accent : paper}"/>`).join('')}<path d="M26 386h208" ${stroke}/>`,
+  ];
+  files['hot-reload.svg'] = svg(W, H, 'Flutter hot reload: changing one line of Dart switches the phone between store, call and dashboard screens',
+    `.on{animation:on 12s infinite}@keyframes on{0%,33.2%{opacity:1}33.4%,99.9%{opacity:0}}.ty{animation:ty 12s infinite}@keyframes ty{0%{transform:scaleX(0);animation-timing-function:steps(18)}8%,100%{transform:scaleX(1)}}.fl{animation:fl 4s 1.2s infinite both}@keyframes fl{0%{opacity:1}22%,100%{opacity:0}}.ring{transform-origin:130px 176px;animation:ring 1.4s ease-out infinite}@keyframes ring{to{transform:scale(1.5);opacity:0}}`,
+    `<rect width="${W}" height="${H}" fill="${ink}"/>${text(mono, 'main.dart', 52, 74, 25, fill(muted)).svg}
+${Array.from({ length: 8 }, (_, i) => text(mono, String(i + 1), 66, 150 + i * 52, 25, { ...fill(dim), anchor: 'end' }).svg).join('')}
+${code('void', 0, 0, accent)}${code('main() {', 5, 0, paper)}${code('runApp(', 2, 1, paper)}${code('MaterialApp(', 4, 2, paper)}${code('theme:', 6, 3, muted)}${code('ThemeData.dark(),', 13, 3, paper)}
+<rect x="88" y="318" width="640" height="52" rx="8" fill="#1D1F1A"/>${code('home:', 6, 4, muted)}
+${screens.map((n, i) => `<g class="on" opacity="${i ? 0 : 1}" style="animation-delay:${i * 4 - 12}s"><g clip-path="url(#t${i})">${code(`${n}(),`, 12, 4, accent)}</g></g>`).join('')}
+${code('),', 4, 5, paper)}${code(');', 2, 6, paper)}${code('}', 0, 7, paper)}
+<g transform="translate(846 78)"><rect width="260" height="464" rx="38" fill="#141512" stroke="${paper}" stroke-width="5"/><path d="M104 24h52" ${stroke}/><path d="M92 442h76" ${stroke}/>
+${ui.map((u, i) => `<g class="on" opacity="${i ? 0 : 1}" style="animation-delay:${(i * 4 - 10.8).toFixed(1)}s">${u}</g>`).join('')}
+<rect class="fl" x="-10" y="-10" width="280" height="484" rx="46" fill="none" stroke="${accent}" stroke-width="8" opacity="0"/></g>`,
+    screens.map((n, i) => `<clipPath id="t${i}"><rect class="ty" style="animation-delay:${i * 4 - 12}s;transform-origin:${104 + 12 * cw}px 0" x="${104 + 12 * cw}" y="318" width="${18 * cw}" height="52"/></clipPath>`).join(''));
+}
 
 await fs.mkdir(new URL('assets/', root), { recursive: true });
 for (const [name, body] of Object.entries(files)) {
