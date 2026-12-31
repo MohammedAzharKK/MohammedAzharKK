@@ -1,29 +1,29 @@
-<p align="center">
-  <img src="./assets/hero.svg" width="100%" alt="Mohammed Azhar, Flutter developer building scalable apps, SaaS platforms and calling systems" />
-</p>
+<img src="./assets/hero.svg" width="100%" alt="Mohammed Azhar K K, Flutter developer in Trivandrum" />
 
-I'm more interested in building **useful systems** than trendy projects. If it doesn't scale or solve a real problem, it's not worth building.
+## (01) About
 
-## How my work fits together
+I'm a Flutter developer more interested in **useful systems** than trendy projects. If it doesn't scale or solve a real problem, it's not worth building.
 
-<p align="center">
-  <img src="./assets/system.svg" width="100%" alt="Flutter app and dashboards talk to a tenant-aware REST API, which connects to store data, Shopify and VoIP calls" />
-</p>
+Right now I'm working on scaling SaaS architecture and making call systems more reliable.
 
-## Projects
+## (02) Selected work
 
-<details open>
-<summary><b>🛒 E-commerce SaaS platform</b>: businesses create and run their own stores</summary>
+<img src="./assets/work-stores.svg" width="100%" alt="Store platform: one system, every store kept separate" />
 
-* Store-based architecture, with each client logically isolated
+<details>
+<summary>How the store platform works</summary>
+
+* Businesses create and run their own stores, with each client logically isolated
 * Shopify-like product and order management
 * API-driven mobile apps with a Flutter frontend
 * Admin and client dashboards
 
 </details>
 
+<img src="./assets/work-calls.svg" width="100%" alt="App to phone calls: call any normal number from inside an app" />
+
 <details>
-<summary><b>📞 VoIP calling integration</b>: call normal phone numbers from inside an app</summary>
+<summary>How the calling works</summary>
 
 * Outgoing calls from the app to normal phone users
 * Call logs and recording
@@ -32,8 +32,10 @@ I'm more interested in building **useful systems** than trendy projects. If it d
 
 </details>
 
+<img src="./assets/work-shopify.svg" width="100%" alt="Shopify mobile app: orders, products and customers in sync" />
+
 <details>
-<summary><b>📦 Shopify-based mobile app</b>: a custom app on a Shopify backend</summary>
+<summary>How the Shopify app works</summary>
 
 * Orders, products and customer sync
 * Custom UI over the Shopify backend
@@ -41,36 +43,20 @@ I'm more interested in building **useful systems** than trendy projects. If it d
 
 </details>
 
-## Stack
+**Open source:** [waybar](https://github.com/MohammedAzharKK/waybar), [snake-ladder](https://github.com/MohammedAzharKK/snake-ladder), [arch-linux-cleanup-script](https://github.com/MohammedAzharKK/arch-linux-cleanup-script), [github_autopush_script](https://github.com/MohammedAzharKK/github_autopush_script)
 
-```yaml
-# pubspec.yaml, more or less
-name: mohammed_azhar
-description: Production Flutter apps, not demos.
+## (03) Toolbox
 
-dependencies:
-  mobile: [Flutter, Dart]
-  backend: [Django, Firebase, REST APIs]
-  database: [PostgreSQL, MongoDB]
-  infra: [Docker, Git, Linux]
+| Mobile | Backend | Database | Infra |
+| :-- | :-- | :-- | :-- |
+| Flutter, Dart | Django, Firebase, REST APIs | PostgreSQL, MongoDB | Docker, Git, Linux |
 
-dev_dependencies:
-  current_focus:
-    - scaling SaaS architecture
-    - call system reliability
-    - system design level thinking
-```
+## (04) My year as a waveform
 
-## GitHub activity
+<img src="./assets/activity.svg" width="100%" alt="GitHub contributions over the last year, drawn as a sound waveform, with top languages" />
 
-<p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=MohammedAzharKK&show_icons=true&hide_border=true&bg_color=0B1220&title_color=6AD3F3&text_color=EAF2FB&icon_color=FFB454" height="150" alt="GitHub stats" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=MohammedAzharKK&layout=compact&hide_border=true&bg_color=0B1220&title_color=6AD3F3&text_color=EAF2FB" height="150" alt="Most used languages" />
-</p>
-<p align="center">
-  <img src="https://github-readme-activity-graph.vercel.app/graph?username=MohammedAzharKK&bg_color=0B1220&color=EAF2FB&line=6AD3F3&point=FFB454&hide_border=true" width="100%" alt="Contribution graph" />
-</p>
+## (05) Say hi
 
 <a href="mailto:azramn6993@gmail.com"><img src="./assets/call.svg" width="100%" alt="Got a system to build? Email me" /></a>
 
-[Email](mailto:azramn6993@gmail.com) · [LinkedIn](https://linkedin.com/in/mohammed%20azhar%20kk)
+[Email](mailto:azramn6993@gmail.com) or find me on [LinkedIn](https://linkedin.com/in/mohammed%20azhar%20kk)
