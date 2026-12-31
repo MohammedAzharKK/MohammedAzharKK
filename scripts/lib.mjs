@@ -65,5 +65,5 @@ export function paragraph(font, str, x, y, size, width, color, leading = 1.5) {
     if (lines.length && fits(next)) lines[lines.length - 1] = next;
     else lines.push(word);
   }
-  return { svg: lines.map((l, i) => text(font, l, x, y + i * size * leading, size, fill(color)).svg).join(''), height: lines.length * size * leading };
+  return { svg: lines.map((l, i) => text(font, l, x, y + i * size * leading, size, fill(color)).svg).join(''), height: lines.length * size * leading, width: Math.max(...lines.map((l) => text(font, l, 0, 0, size).width)) };
 }
