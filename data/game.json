@@ -1,7 +1,15 @@
 {
-  "position": 1,
-  "rolls": 0,
+  "position": 6,
+  "rolls": 1,
   "wins": 0,
-  "lastIssue": 0,
-  "turns": []
+  "lastIssue": 5,
+  "turns": [
+    {
+      "player": "MohammedAzharKK",
+      "die": 5,
+      "from": 1,
+      "landed": 6,
+      "to": 6
+    }
+  ]
 }
