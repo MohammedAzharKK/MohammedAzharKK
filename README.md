@@ -1,4 +1,4 @@
-<img src="./assets/hero.svg" width="100%" alt="Mohammed Azhar K K, Flutter developer in Trivandrum" />
+<img src="./assets/hero.svg" width="100%" alt="Mohammed Azhar K K, Flutter developer" />
 
 ## (01) About
 
@@ -59,4 +59,4 @@ Right now I'm working on scaling SaaS architecture and making call systems more 
 
 <a href="mailto:azramn6993@gmail.com"><img src="./assets/call.svg" width="100%" alt="Got a system to build? Email me" /></a>
 
-[Email](mailto:azramn6993@gmail.com) or find me on [LinkedIn](https://linkedin.com/in/mohammed%20azhar%20kk)
+[Email](mailto:azramn6993@gmail.com) or find me on [LinkedIn](https://www.linkedin.com/in/mohammedazharkk)
