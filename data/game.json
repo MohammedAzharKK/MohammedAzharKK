@@ -1,9 +1,16 @@
 {
-  "position": 6,
-  "rolls": 1,
+  "position": 27,
+  "rolls": 2,
   "wins": 0,
-  "lastIssue": 5,
+  "lastIssue": 7,
   "turns": [
+    {
+      "player": "MohammedAzharKK",
+      "die": 2,
+      "from": 6,
+      "landed": 8,
+      "to": 27
+    },
     {
       "player": "MohammedAzharKK",
       "die": 5,
