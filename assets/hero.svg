@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img" aria-label="Mohammed Azhar, Flutter developer building scalable apps, SaaS platforms and calling systems">
+<style>
+svg{--bg:#0B1220;--panel:#131D30;--line:#2A3A57;--text:#EAF2FB;--muted:#9DB0CB;--accent:#6AD3F3;--warm:#FFB454;--ok:#5EE0A0} text{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;fill:var(--text)} .m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace} .mu{fill:var(--muted)} .ac{fill:var(--accent)} .wa{fill:var(--warm)} .ok{fill:var(--ok)}
+.p{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.s{opacity:0;animation:s 12s infinite} .s2{animation-delay:4s} .s3{animation-delay:8s}
+@keyframes s{0%{opacity:0;transform:translateY(8px)}3%,31%{opacity:1;transform:none}34%,100%{opacity:0}}
+.r{transform-origin:left;transform-box:fill-box;animation:r 4s linear infinite} @keyframes r{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.s1{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important} .packet{display:none}}
+</style>
+<rect width="900" height="360" rx="20" style="fill:var(--bg)"/>
+<text x="52" y="126" font-size="56" font-weight="750" letter-spacing="-1.5">Mohammed Azhar</text>
+<text x="54" y="172" font-size="27" class="ac" font-weight="600">Flutter developer</text>
+<text x="54" y="222" font-size="22" class="mu">I build scalable apps, SaaS platforms</text>
+<text x="54" y="252" font-size="22" class="mu">and calling systems people rely on.</text>
+<text x="54" y="310" font-size="19" class="m"><tspan class="wa">$</tspan><tspan class="mu"> flutter run</tspan></text>
+<rect class="p" x="652" y="30" width="218" height="300" rx="30"/>
+<rect x="731" y="44" width="60" height="9" rx="4.5" style="fill:var(--line)"/>
+<rect x="674" y="74" width="174" height="5" rx="2.5" style="fill:var(--line)"/><rect class="r ac" x="674" y="74" width="174" height="5" rx="2.5"/>
+<g class="s s1"><rect class="p" x="674" y="104" width="82" height="86" rx="10"/><rect x="684" y="114" width="62" height="40" rx="6" style="fill:var(--accent)"/><rect x="684" y="166" width="42" height="7" rx="3.5" class="mu"/><rect class="p" x="766" y="104" width="82" height="86" rx="10"/><rect x="776" y="114" width="62" height="40" rx="6" style="fill:var(--warm)"/><rect x="776" y="166" width="42" height="7" rx="3.5" class="mu"/><rect class="p" x="674" y="200" width="82" height="86" rx="10"/><rect x="684" y="210" width="62" height="40" rx="6" style="fill:var(--ok)"/><rect x="684" y="262" width="42" height="7" rx="3.5" class="mu"/><rect class="p" x="766" y="200" width="82" height="86" rx="10"/><rect x="776" y="210" width="62" height="40" rx="6" style="fill:var(--accent)"/><rect x="776" y="262" width="42" height="7" rx="3.5" class="mu"/></g><g class="s s2"><circle cx="761" cy="150" r="38" class="ac"/><text x="761" y="161" text-anchor="middle" font-size="30" font-weight="700" style="fill:var(--bg)">A</text><text x="761" y="222" text-anchor="middle" font-size="19" font-weight="600">On call</text><circle cx="761" cy="266" r="20" class="ok"/></g><g class="s s3"><rect class="p" x="674" y="104" width="174" height="38" rx="9"/><circle cx="695" cy="123" r="8" style="fill:var(--ok)"/><rect x="714" y="119" width="104" height="8" rx="4" class="mu"/><rect class="p" x="674" y="152" width="174" height="38" rx="9"/><circle cx="695" cy="171" r="8" style="fill:var(--warm)"/><rect x="714" y="167" width="78" height="8" rx="4" class="mu"/><rect class="p" x="674" y="200" width="174" height="38" rx="9"/><circle cx="695" cy="219" r="8" style="fill:var(--ok)"/><rect x="714" y="215" width="116" height="8" rx="4" class="mu"/><rect class="p" x="674" y="248" width="174" height="38" rx="9"/><circle cx="695" cy="267" r="8" style="fill:var(--accent)"/><rect x="714" y="263" width="90" height="8" rx="4" class="mu"/></g>
+</svg>
