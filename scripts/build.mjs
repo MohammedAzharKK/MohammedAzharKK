@@ -2,7 +2,7 @@
 // All lettering is converted to vector shapes, so it looks the same on every device.
 import fs from 'node:fs/promises';
 import sharp from 'sharp';
-import { config, root, text, fill, svg, display, mono } from './lib.mjs';
+import { config, root, text, fill, svg, paragraph, display, mono, body } from './lib.mjs';
 
 // Flutter generates these files for each platform, so they are not counted as your code.
 const scaffolding = new Set(['C++', 'CMake', 'C', 'Swift', 'Kotlin', 'Objective-C', 'Ruby']);
@@ -96,7 +96,7 @@ ${roles}
 <linearGradient id="g"><stop offset="0" stop-color="#000"/><stop offset=".48" stop-color="#fff"/></linearGradient><mask id="fade"><rect x="544" width="656" height="656" fill="url(#g)"/></mask>
 <filter id="lime" color-interpolation-filters="sRGB"><feColorMatrix values=".95 0 0 0 .02 0 1.15 0 0 .03 0 0 .26 0 .02 0 0 0 1 0"/></filter>
 <clipPath id="slice"><rect class="scan" x="544" y="0" width="96" height="656"/></clipPath>
-<clipPath id="n1"><rect y="150" width="${W}" height="166"/></clipPath><clipPath id="n2"><rect y="316" width="${W}" height="150"/></clipPath>`);
+<clipPath id="n1"><rect y="150" width="${W}" height="166"/></clipPath><clipPath id="n2"><rect y="316" width="${W}" height="150"/></clipPath>`, 'top');
 }
 
 // ---- 2. Projects: each strip has a small scene showing how the system behaves ----
@@ -163,7 +163,7 @@ files['call.svg'] = svg(1200, 250, 'Got a system to build? Email me',
   `<rect width="1200" height="250" fill="${accent}"/><circle class="o" cx="118" cy="125" r="66" fill="none" stroke="${ink}" stroke-width="4" opacity="0"/><circle cx="118" cy="125" r="62" fill="${ink}"/><g clip-path="url(#av)"><image x="6" y="55" width="190" height="190" xlink:href="${photo}"/></g>
 ${text(display, 'GOT A SYSTEM TO BUILD?', 216, 122, 56, fill(ink)).svg}${text(mono, 'Pick up. I reply by email.', 218, 166, 26, fill(ink)).svg}
 <rect x="766" y="73" width="390" height="104" rx="52" fill="${ink}"/><g class="h">${text(mono, 'Slide to email', 1006, 134, 25, { ...fill(paper), anchor: 'middle' }).svg}</g><g class="k"><circle cx="818" cy="125" r="42" fill="${accent}"/><path d="M798 111h40v28h-40zl20 16 20-16" fill="none" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/></g>`,
-  `<clipPath id="av"><circle cx="118" cy="125" r="58"/></clipPath>`);
+  `<clipPath id="av"><circle cx="118" cy="125" r="58"/></clipPath>`, 'bottom');
 
 // ---- 5. Phone menu: every key is its own image so the README can link it ----
 {
@@ -179,7 +179,7 @@ ${Array.from({ length: 24 }, (_, i) => `<rect class="e" style="animation-delay:$
   keys.forEach(([id, label], i) => {
     files[`key-${id}.svg`] = svg(400, 176, `Press ${glyph[id] || id}: ${label}`,
       `.g{animation:g 6s ${i * 0.45}s infinite both}@keyframes g{0%,9%,100%{opacity:0}2%,5%{opacity:1}}`,
-      `<rect x="7" y="7" width="386" height="162" rx="24" fill="${ink}"/><g>${text(display, glyph[id] || id, 72, id === 'star' ? 148 : 122, 92, { ...fill(accent), anchor: 'middle' }).svg}${text(mono, label, 124, 99, 31, fill(paper)).svg}</g>
+      `<rect x="7" y="7" width="386" height="162" rx="24" fill="#1D1F1A"/><g>${text(display, glyph[id] || id, 72, id === 'star' ? 148 : 122, 92, { ...fill(accent), anchor: 'middle' }).svg}${text(mono, label, 124, 99, 31, fill(paper)).svg}</g>
 <g class="g" opacity="0"><rect x="7" y="7" width="386" height="162" rx="24" fill="${accent}"/>${text(display, glyph[id] || id, 72, id === 'star' ? 148 : 122, 92, { ...fill(ink), anchor: 'middle' }).svg}${text(mono, label, 124, 99, 31, fill(ink)).svg}</g>`);
   });
 }
@@ -209,6 +209,78 @@ ${code('),', 4, 5, paper)}${code(');', 2, 6, paper)}${code('}', 0, 7, paper)}
 ${ui.map((u, i) => `<g class="on" opacity="${i ? 0 : 1}" style="animation-delay:${(i * 4 - 10.8).toFixed(1)}s">${u}</g>`).join('')}
 <rect class="fl" x="-10" y="-10" width="280" height="484" rx="46" fill="none" stroke="${accent}" stroke-width="8" opacity="0"/></g>`,
     screens.map((n, i) => `<clipPath id="t${i}"><rect class="ty" style="animation-delay:${i * 4 - 12}s;transform-origin:${104 + 12 * cw}px 0" x="${104 + 12 * cw}" y="318" width="${18 * cw}" height="52"/></clipPath>`).join(''));
+}
+
+// ---- 7. Written sections, each drawn wide for desktop and narrow for phones ----
+{
+  const heading = (n, title, W) => {
+    const x = W > 700 ? 50 : 26;
+    const full = text(display, `(${n}) ${title.toUpperCase()}`, 0, 0, 100).width / 100;
+    const size = Math.min(W > 700 ? 112 : 92, (W - x * 2) / full);
+    const num = text(display, `(${n})`, x, size + 34, size, fill(accent));
+    return num.svg + text(display, title.toUpperCase(), x + num.width + size * 0.22, size + 34, size, fill(paper)).svg;
+  };
+  const sizes = { wide: 1200, narrow: 640 };
+  const write = (name, title, draw) => {
+    for (const [kind, W] of Object.entries(sizes)) {
+      const wide = kind === 'wide';
+      const { h, art } = draw({ W, wide, x: wide ? 52 : 28, size: wide ? 30 : 31, room: wide ? 1040 : 584 });
+      files[`${name}-${kind}.svg`] = svg(W, Math.ceil(h), title, '', art);
+    }
+  };
+  // A heading, then any paragraphs under it.
+  const section = (name, n, title, paragraphs = []) => write(name, `${title}. ${paragraphs.map((p) => p[0]).join(' ')}`, ({ W, wide, x, size, room }) => {
+    let y = wide ? 214 : 190, art = heading(n, title, W);
+    for (const [str, color] of paragraphs) {
+      const p = paragraph(body, str, x, y, size, room, color);
+      art += p.svg; y += p.height + size * 0.7;
+    }
+    return { h: paragraphs.length ? y - 4 : (wide ? 192 : 170), art };
+  });
+  const details = (name, title, points) => write(name, `${title}: ${points.join('. ')}`, ({ wide, x, size, room }) => {
+    let art = text(body, title, x, 40, size + 3, fill(paper)).svg;
+    const cols = wide ? 2 : 1, colW = wide ? 530 : room;
+    let y = 40 + size * 1.9;
+    for (let i = 0; i < points.length; i += cols) {
+      const row = points.slice(i, i + cols).map((p, c) => {
+        const px = x + c * 560, t = paragraph(body, p, px + 28, y, size - 3, colW - 28, '#C3C6BB', 1.4);
+        art += `<rect x="${px}" y="${y - size * 0.55}" width="12" height="12" fill="${accent}"/>${t.svg}`;
+        return t.height;
+      });
+      y += Math.max(...row) + 14;
+    }
+    return { h: y + 34, art };
+  });
+
+  section('about', '01', 'About', [
+    ["I'm a Flutter developer more interested in useful systems than trendy projects. If it doesn't scale or solve a real problem, it's not worth building.", paper],
+    ["Right now I'm working on scaling SaaS architecture and making call systems more reliable.", '#C3C6BB'],
+  ]);
+  section('work', '02', 'Selected work');
+  details('stores-details', 'How the store platform works', ['Businesses create and run their own stores, with each client logically isolated', 'Shopify-like product and order management', 'API-driven mobile apps with a Flutter frontend', 'Admin and client dashboards']);
+  details('calls-details', 'How the calling works', ['Outgoing calls from the app to normal phone users', 'Call logs and recording', 'Backend call tracking and storage', 'Multi-company support for business use']);
+  details('shopify-details', 'How the Shopify app works', ['Orders, products and customer sync', 'Custom UI over the Shopify backend', 'Fixed real-world issues, like product images missing in the app but not on the web']);
+  write('open-source', 'Open source', ({ x, size }) => ({ h: 74, art: text(body, 'Open source', x, 50, size + 3, fill(paper)).svg }));
+
+  write('toolbox', 'Toolbox. Mobile: Flutter, Dart. Backend: Django, Firebase, REST APIs. Database: PostgreSQL, MongoDB. Infra: Docker, Git, Linux', ({ W, wide, x, size }) => {
+    const groups = [['Mobile', 'Flutter', 'Dart'], ['Backend', 'Django', 'Firebase', 'REST APIs'], ['Database', 'PostgreSQL', 'MongoDB'], ['Infra', 'Docker', 'Git', 'Linux']];
+    let art = heading('03', 'Toolbox', W);
+    groups.forEach(([name, ...tools], i) => {
+      const gx = x + (wide ? i * 280 : (i % 2) * 300), gy = (wide ? 212 : 200) + (wide ? 0 : Math.floor(i / 2) * 230);
+      art += text(body, name, gx, gy, size - 2, fill(accent)).svg + tools.map((t, k) => text(body, t, gx, gy + 48 + k * 44, size, fill(paper)).svg).join('');
+    });
+    return { h: wide ? 390 : 610, art };
+  });
+  section('year', '04', 'My year');
+  section('move', '05', 'Your move', [['One game of snakes and ladders, shared by everyone who visits. Select the board to roll the dice, then press Create. It updates in a few minutes.', paper]]);
+  section('hi', '06', 'Say hi');
+
+  // Link tiles, two to a row.
+  const tiles = { 'repo-waybar': 'waybar', 'repo-snake-ladder': 'snake-ladder', 'repo-cleanup': 'arch-linux-cleanup-script', 'repo-autopush': 'github_autopush_script', 'link-linkedin': 'LinkedIn', 'link-repos': 'All repos' };
+  Object.entries(tiles).forEach(([name, label], i) => {
+    const left = i % 2 ? 8 : 50;
+    files[`${name}.svg`] = svg(600, 124, label, '', `<rect x="${left}" y="8" width="542" height="108" rx="20" fill="#1D1F1A"/>${text(mono, label, left + 28, 72, 29, fill(paper)).svg}<path d="M${left + 494} 76l22-22m-18 0h18v18" fill="none" stroke="${accent}" stroke-width="5"/>`);
+  });
 }
 
 await fs.mkdir(new URL('assets/', root), { recursive: true });

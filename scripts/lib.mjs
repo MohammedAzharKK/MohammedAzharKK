@@ -26,6 +26,7 @@ const loadFont = async (file) => {
 };
 export const display = await loadFont('big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2');
 export const mono = await loadFont('jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2');
+export const body = await loadFont('archivo/files/archivo-latin-500-normal.woff2');
 
 export function text(font, str, x, y, size, { attrs = '', track = 0, anchor = 'start' } = {}) {
   const scale = size / font.unitsPerEm;
@@ -42,4 +43,20 @@ export function text(font, str, x, y, size, { attrs = '', track = 0, anchor = 's
 export const fill = (c) => ({ attrs: `fill="${c}"` });
 
 // ---- SVG shell ----
-export const svg = (w, h, title, css, body, defs = '') => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}"><title>${title}</title><style>${css}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><defs><clipPath id="card"><rect width="${w}" height="${h}" rx="28"/></clipPath>${defs}</defs><g clip-path="url(#card)">${body}</g></svg>`;
+// Pieces sit edge to edge in the README, so only the first and last have rounded corners.
+export const svg = (w, h, title, css, body, defs = '', corners = '') => {
+  const r = 28, t = corners === 'top' ? r : 0, b = corners === 'bottom' ? r : 0;
+  const shape = `M0 ${t}Q0 0 ${t} 0H${w - t}Q${w} 0 ${w} ${t}V${h - b}Q${w} ${h} ${w - b} ${h}H${b}Q0 ${h} 0 ${h - b}z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}"${corners ? '' : ` style="background:${config.ink}"`}><title>${title}</title><style>${css}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><defs><clipPath id="card"><path d="${shape}"/></clipPath>${defs}</defs><g clip-path="url(#card)">${body}</g></svg>`;
+};
+
+// Breaks a paragraph into lines that fit, and returns the shapes and the height used.
+export function paragraph(font, str, x, y, size, width, color, leading = 1.5) {
+  const lines = [];
+  for (const word of str.split(' ')) {
+    const next = lines.length ? `${lines.at(-1)} ${word}` : word;
+    if (lines.length && text(font, next, 0, 0, size).width <= width) lines[lines.length - 1] = next;
+    else lines.push(word);
+  }
+  return { svg: lines.map((l, i) => text(font, l, x, y + i * size * leading, size, fill(color)).svg).join(''), height: lines.length * size * leading };
+}
