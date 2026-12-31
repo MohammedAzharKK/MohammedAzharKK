@@ -70,8 +70,8 @@ export function draw(state) {
     `<rect width="${W}" height="${H}" fill="${ink}"/>${cells}${links}
 <g class="tok"><circle cx="${px}" cy="${py}" r="22" fill="${ink}"/><circle cx="${px}" cy="${py}" r="18" fill="${accent}"/>${text(display, 'A', px, py + 10, 28, { ...fill(ink), anchor: 'middle' }).svg}</g>
 <g class="die"><rect x="${px0}" y="75" width="126" height="126" rx="24" fill="${accent}"/>${pips.map((p) => `<circle cx="${px0 + 31 + (p % 3) * 32}" cy="${106 + Math.floor(p / 3) * 32}" r="11" fill="${ink}"/>`).join('')}</g>
-${text(display, 'ROLL', px0 + 152, 134, 66, fill(paper)).svg}${text(display, 'THE DICE', px0 + 152, 194, 56, fill(paper)).svg}
-${text(mono, 'Latest rolls', px0, 260, 22, fill(accent)).svg}${log}${text(mono, `${state.rolls} rolls, ${state.wins} wins`, px0, 444, 22, fill(muted)).svg}`);
+${text(display, 'ROLL', px0 + 152, 134, 66, fill(paper)).svg}${text(display, 'THE DICE', px0 + 152, 190, 48, fill(paper)).svg}
+${text(mono, 'Latest rolls', px0, 260, 22, fill(accent)).svg}${log}${text(mono, `${state.rolls} ${state.rolls === 1 ? 'roll' : 'rolls'}, ${state.wins} ${state.wins === 1 ? 'win' : 'wins'}`, px0, 444, 22, fill(muted)).svg}`);
 }
 
 async function api(path, options = {}) {
