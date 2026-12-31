@@ -280,6 +280,13 @@ ${ui.map((u, i) => `<g class="on" opacity="${i ? 0 : 1}" style="animation-delay:
   section('messages-intro', '06', 'Message wall', [["Write me a short message, up to 120 characters. The button opens GitHub, where you type it and press Create. It shows up here once I've approved it.", paper]]);
   section('hi', '07', 'Say hi');
 
+  // Quick messages: each opens GitHub with the text already written. The wording is also in the README links.
+  [['GREAT', 'PROFILE!'], ["LET'S WORK", 'TOGETHER'], ['HI FROM A', 'FLUTTER DEV']].forEach((lines, i) => {
+    const left = [17, 10, 3][i], x = left + 28;
+    files[`quick-${i + 1}.svg`] = svg(400, 212, `Quick message: ${lines.join(' ')}`, `.q{animation:q 4.5s ${i * 0.5}s ease-in-out infinite}@keyframes q{0%,16%,100%{transform:none}8%{transform:translateX(9px)}}`,
+      `<path d="M${left + 24} 8h332q24 0 24 24v116q0 24-24 24H${left + 74}l-30 26v-26h-20q-24 0-24-24V32q0-24 24-24z" fill="#262922"/>${lines.map((l, k) => text(display, l, x, 78 + k * 60, 58, fill(paper)).svg).join('')}<path class="q" d="M${left + 312} 74l40 16-40 16 7-16z" fill="${accent}"/>`);
+  });
+
   // Link tiles, two to a row.
   const tiles = { 'repo-waybar': 'waybar', 'repo-snake-ladder': 'snake-ladder', 'repo-cleanup': 'arch-linux-cleanup-script', 'repo-autopush': 'github_autopush_script', 'link-linkedin': 'LinkedIn', 'link-repos': 'All repos' };
   Object.entries(tiles).forEach(([name, label], i) => {
