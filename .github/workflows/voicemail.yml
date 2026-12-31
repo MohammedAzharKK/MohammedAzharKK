@@ -1,0 +1,40 @@
+name: Voicemail wall
+on:
+  issues:
+    types: [labeled, unlabeled]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  update:
+    # Only the repo owner can put a message on the wall or take it down.
+    if: github.event.label.name == 'approved' && github.event.issue.title == 'voicemail' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Update the wall
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # If something else was pushed meanwhile, start again from the newest version.
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            node scripts/voicemail.mjs update
+            git add data/voicemail.json assets/voicemail-wide.svg assets/voicemail-narrow.svg
+            git diff --cached --quiet && exit 0
+            git commit -m "Update the voicemail wall"
+            git push && exit 0
+            sleep 3
+          done
+          exit 1
+      - run: node scripts/voicemail.mjs reply
