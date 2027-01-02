@@ -6,7 +6,7 @@ import { contributionArt } from './contributions.mjs';
 import { config, root, text, fill, svg, paragraph, display, mono, body } from './lib.mjs';
 
 // Flutter generates these files for each platform, so they are not counted as your code.
-const scaffolding = new Set(['C++', 'CMake', 'C', 'Swift', 'Kotlin', 'Objective-C', 'Ruby']);
+const scaffolding = new Set(['C++', 'CMake', 'C', 'Swift', 'Kotlin', 'Objective-C', 'Ruby', 'Makefile']);
 
 const { user, accent, ink, paper, muted } = config;
 
@@ -303,7 +303,8 @@ ${ui.map((u, i) => `<g class="on" opacity="${i ? 0 : 1}" style="animation-delay:
     for (let i = 0; i < 6; i++) {
       const pin = pins[i];
       const name = pin?.name ?? 'More repos';
-      const note = pin ? pin.description || pinNotes[pin.name] || '' : 'See everything else on my GitHub.';
+      const about = pin ? pin.description || pinNotes[pin.name] || '' : 'See everything else on my GitHub.';
+      const note = about.charAt(0).toUpperCase() + about.slice(1);
       const all = (pin?.languages.nodes ?? []).map((l) => l.name).filter((l) => !scaffolding.has(l));
       // The HTML in a Flutter repo is generated for its web build.
       const langs = (all.includes('Dart') ? ['Dart', ...all.filter((l) => l !== 'Dart' && l !== 'HTML')] : all).slice(0, 2);
