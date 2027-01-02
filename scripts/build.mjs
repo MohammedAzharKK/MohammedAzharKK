@@ -10,9 +10,18 @@ const scaffolding = new Set(['C++', 'CMake', 'C', 'Swift', 'Kotlin', 'Objective-
 
 const { user, accent, ink, paper, muted } = config;
 
+// Used when a pinned repo has no description on GitHub.
+const pinNotes = {
+  waybar: 'Waybar theme for Hyprland with animated system, weather and coding-time widgets.',
+  VidCall: 'Video calling app set up with Agora App Builder.',
+  frappe_flutter_utils: 'Login, OTP and error-handling tools that connect Flutter apps to Frappe.',
+  shopify_flutter_proxy: 'Flutter package that sends Shopify requests through your own proxy, for networks that block them.',
+};
+
 // ---- GitHub data ----
 const headers = { 'User-Agent': 'profile-readme-build' };
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/\s+/g, ' ');
 async function get(url, h = {}) {
   const r = await fetch(url, { headers: h });
   if (!r.ok) throw new Error(`${url} returned ${r.status}`);
@@ -47,6 +56,15 @@ async function loadLanguages() {
   return Object.entries(sums).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([name, v]) => ({ name, share: v / total }));
 }
 
+// The repos pinned on the profile, in the same order. GitHub only lists pins to signed-in requests.
+async function loadPins() {
+  if (!process.env.GITHUB_TOKEN) return null;
+  const query = `query($login:String!){user(login:$login){pinnedItems(first:6,types:REPOSITORY){nodes{... on Repository{name url description isFork isPrivate stargazerCount languages(first:10,orderBy:{field:SIZE,direction:DESC}){nodes{name}}}}}}}`;
+  const response = await fetch('https://api.github.com/graphql', { method: 'POST', headers, body: JSON.stringify({ query, variables: { login: user } }) });
+  const nodes = response.ok ? (await response.json()).data?.user?.pinnedItems?.nodes : null;
+  return nodes?.length ? nodes.filter((n) => !n.isPrivate) : null;
+}
+
 async function loadPhoto(profile) {
   const raw = Buffer.from(await (await get(profile.avatar_url)).arrayBuffer());
   const out = await sharp(raw).resize(720, 720).grayscale().linear(1.12, -14).jpeg({ quality: 74 }).toBuffer();
@@ -57,7 +75,7 @@ const profile = await (await get(`https://api.github.com/users/${user}`, headers
 const place = !profile.location ? '' : profile.location.includes(',') ? profile.location : `${profile.location}, ${config.country}`;
 const thisYear = new Date().getUTCFullYear();
 const loadYears = Promise.all([0, 1, 2].map(async (back) => ({ year: thisYear - back, days: await loadDays(thisYear - back) })));
-const [days, languages, photo, years] = await Promise.all([loadDays(), loadLanguages(), loadPhoto(profile), loadYears]);
+const [days, languages, photo, years, pins] = await Promise.all([loadDays(), loadLanguages(), loadPhoto(profile), loadYears, loadPins()]);
 
 const files = {};
 
@@ -264,7 +282,7 @@ ${ui.map((u, i) => `<g class="on" opacity="${i ? 0 : 1}" style="animation-delay:
   details('stores-details', 'How the store platform works', ['Businesses create and run their own stores, with each client logically isolated', 'Shopify-like product and order management', 'API-driven mobile apps with a Flutter frontend', 'Admin and client dashboards']);
   details('calls-details', 'How the calling works', ['Outgoing calls from the app to normal phone users', 'Call logs and recording', 'Backend call tracking and storage', 'Multi-company support for business use']);
   details('shopify-details', 'How the Shopify app works', ['Orders, products and customer sync', 'Custom UI over the Shopify backend', 'Fixed real-world issues, like product images missing in the app but not on the web']);
-  write('open-source', 'Open source', ({ x, size }) => ({ h: 74, art: text(body, 'Open source', x, 50, size + 3, fill(paper)).svg }));
+  write('pinned', 'Pinned repos', ({ x, size }) => ({ h: 74, art: text(body, 'Pinned repos', x, 50, size + 3, fill(paper)).svg }));
 
   write('toolbox', 'Toolbox. Mobile: Flutter, Dart. Backend: Django, Firebase, REST APIs. Database: PostgreSQL, MongoDB. Infra: Docker, Git, Linux', ({ W, wide, x, size }) => {
     const groups = [['Mobile', 'Flutter', 'Dart'], ['Backend', 'Django', 'Firebase', 'REST APIs'], ['Database', 'PostgreSQL', 'MongoDB'], ['Infra', 'Docker', 'Git', 'Linux']];
@@ -280,6 +298,36 @@ ${ui.map((u, i) => `<g class="on" opacity="${i ? 0 : 1}" style="animation-delay:
   section('messages-intro', '06', 'Message wall', [["Write me a short message, up to 120 characters. The button opens GitHub, where you type it and press Create. It shows up here once I've approved it.", paper]]);
   section('hi', '07', 'Say hi');
 
+  // Pinned repos. Without a pin list, the existing pictures and links are left as they are.
+  if (pins) {
+    for (let i = 0; i < 6; i++) {
+      const pin = pins[i];
+      const name = pin?.name ?? 'More repos';
+      const note = pin ? pin.description || pinNotes[pin.name] || '' : 'See everything else on my GitHub.';
+      const all = (pin?.languages.nodes ?? []).map((l) => l.name).filter((l) => !scaffolding.has(l));
+      // The HTML in a Flutter repo is generated for its web build.
+      const langs = (all.includes('Dart') ? ['Dart', ...all.filter((l) => l !== 'Dart' && l !== 'HTML')] : all).slice(0, 2);
+      const facts = [...langs, ...(pin?.isFork ? ['Fork'] : []), ...(pin?.stargazerCount ? [`${pin.stargazerCount} ${pin.stargazerCount === 1 ? 'star' : 'stars'}`] : [])];
+      write(`pin-${i + 1}`, escape(name), ({ W, wide }) => {
+        const x = wide ? 50 : 26, w = W - x * 2, pad = x + 30;
+        const side = facts.map((f) => ({ f, width: text(mono, f, 0, 0, 21).width }));
+        const sideWidth = side.reduce((a, t) => a + t.width + 46, 0);
+        const title = text(mono, name, pad, 60, wide ? 31 : 32, fill(paper));
+        const p = paragraph(body, note, pad, 102, wide ? 25 : 27, w - 60 - (wide ? 90 : 20), '#C3C6BB', 1.35);
+        const h = 102 + p.height - (wide ? 12 : 14) + (wide ? 0 : facts.length ? 44 : 0);
+        let fx = wide ? x + w - 96 - sideWidth : pad;
+        const fy = wide ? 58 : h - 24;
+        const row = side.map((t) => {
+          const part = `<circle cx="${fx + 7}" cy="${fy - 7}" r="7" fill="${accent}"/>${text(mono, t.f, fx + 22, fy, 21, fill(muted)).svg}`;
+          fx += t.width + 46;
+          return part;
+        }).join('');
+        const ax = x + w - 62;
+        return { h: h + 16, art: `<rect x="${x}" y="4" width="${w}" height="${h}" rx="22" fill="#1D1F1A"/>${title.svg}${p.svg}${row}<path d="M${ax} 64l24-24m-19 0h19v19" fill="none" stroke="${accent}" stroke-width="5"/>` };
+      });
+    }
+  }
+
   // Quick messages: each opens GitHub with the text already written. The wording is also in the README links.
   [['GREAT', 'PROFILE!'], ["LET'S WORK", 'TOGETHER'], ['HI FROM A', 'FLUTTER DEV']].forEach((lines, i) => {
     const left = [17, 10, 3][i], x = left + 28;
@@ -288,7 +336,7 @@ ${ui.map((u, i) => `<g class="on" opacity="${i ? 0 : 1}" style="animation-delay:
   });
 
   // Link tiles, two to a row.
-  const tiles = { 'repo-waybar': 'waybar', 'repo-snake-ladder': 'snake-ladder', 'repo-cleanup': 'arch-linux-cleanup-script', 'repo-autopush': 'github_autopush_script', 'link-linkedin': 'LinkedIn', 'link-repos': 'All repos' };
+  const tiles = { 'link-linkedin': 'LinkedIn', 'link-repos': 'All repos' };
   Object.entries(tiles).forEach(([name, label], i) => {
     const left = i % 2 ? 8 : 50;
     files[`${name}.svg`] = svg(600, 124, label, '', `<rect x="${left}" y="8" width="542" height="108" rx="20" fill="#1D1F1A"/>${text(mono, label, left + 28, 72, 29, fill(paper)).svg}<path d="M${left + 494} 76l22-22m-18 0h18v18" fill="none" stroke="${accent}" stroke-width="5"/>`);
@@ -300,7 +348,13 @@ Object.assign(files, contributionArt(days, years));
 // The year buttons link to that year on GitHub, so their links move on each January.
 const readme = new URL('README.md', root);
 let slot = 0;
-const page = (await fs.readFile(readme, 'utf8')).replace(/from=\d{4}-01-01&to=\d{4}-12-31/g, () => { const y = years[slot++].year; return `from=${y}-01-01&to=${y}-12-31`; });
+let page = (await fs.readFile(readme, 'utf8')).replace(/from=\d{4}-01-01&to=\d{4}-12-31/g, () => { const y = years[slot++].year; return `from=${y}-01-01&to=${y}-12-31`; });
+if (pins) {
+  page = page.replace(/<a href="[^"]*">(<picture><source media="[^"]*" srcset="\.\/assets\/pin-(\d)-narrow\.svg"><img [^>]*alt=")[^"]*"/g, (_, rest, n) => {
+    const pin = pins[n - 1];
+    return `<a href="${pin ? escape(pin.url) : `https://github.com/${user}?tab=repositories`}">${rest}${escape(pin ? `${pin.name}: ${pin.description || pinNotes[pin.name] || 'pinned repo'}` : 'All repos')}"`;
+  });
+}
 await fs.writeFile(readme, page);
 
 await fs.mkdir(new URL('assets/', root), { recursive: true });
